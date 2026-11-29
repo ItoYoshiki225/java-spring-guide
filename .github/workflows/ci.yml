@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  app:
+    name: Spring Bootアプリのビルドとテスト
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: mvn verify
+        run: mvn -B -ntp -f app/pom.xml verify
+
+  examples:
+    name: 章ごとのJavaサンプルを実行
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: 第2章 基本文法
+        run: java examples/ch02_basics/Basics.java
+      - name: 第3章 オブジェクト指向
+        run: java examples/ch03_oop/OopDemo.java
+      - name: 第10章 デザインパターン
+        run: java examples/ch10_patterns/PatternsDemo.java

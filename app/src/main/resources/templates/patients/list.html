@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>患者一覧</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <header>
+    <h1>患者一覧</h1>
+    <!-- th:action を使うとCSRFトークンが自動で埋め込まれる -->
+    <form th:action="@{/logout}" method="post"><button type="submit">ログアウト</button></form>
+  </header>
+
+  <form th:action="@{/patients}" method="get" class="search">
+    <input type="text" name="q" th:value="${q}" placeholder="氏名の前方一致で検索">
+    <button type="submit">検索</button>
+    <a th:href="@{/patients/new}">新規登録</a>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>氏名</th><th>年齢</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="p : ${patients}">
+        <td th:text="${p.id}">1</td>
+        <!-- th:text は自動でHTMLエスケープ（XSS対策） -->
+        <td th:text="${p.name}">山田太郎</td>
+        <td th:text="${p.age}">45</td>
+        <td>
+          <!-- 削除は ADMIN のみ成功する（USERでは403） -->
+          <form th:action="@{/patients/{id}/delete(id=${p.id})}" method="post">
+            <button type="submit">削除</button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(patients)}">
+        <td colspan="4">該当する患者はいません</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

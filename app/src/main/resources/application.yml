@@ -1,0 +1,39 @@
+# 全環境共通の設定（ガイド 第4章「application.ymlとプロファイル」）
+spring:
+  application:
+    name: java-spring-guide-demo
+  profiles:
+    active: dev            # 何も指定しなければ dev で動く
+  datasource:
+    url: jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # 学習用：起動時にテーブルを作り直す。本番では validate にする
+    open-in-view: false        # Viewの描画中にDBアクセスさせない
+    show-sql: false
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.example.demo: DEBUG
+
+---
+# 本番プロファイルの例：java -jar demo.jar --spring.profiles.active=prod
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}   # 秘密情報は環境変数で渡す
+  jpa:
+    hibernate:
+      ddl-auto: validate
+logging:
+  level:
+    com.example.demo: INFO
